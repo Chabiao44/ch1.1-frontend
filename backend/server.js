@@ -1,6 +1,7 @@
 const express = require('express')
 const { appendFile, mkdir } = require('node:fs/promises')
 const path = require('node:path')
+const { getStudentInfo } = require('./service.js')
 
 const app = express()
 const port = Number(process.env.PORT ?? 3000)
@@ -24,6 +25,15 @@ app.get('/api/demo', async (_req, res, next) => {
         detail: 'ใช้ healthcheck, network และ volume เพื่อรันหลายบริการด้วย Compose',
       },
     })
+  } catch (error) {
+    next(error)
+  }
+})
+
+app.get('/api/student', async (_req, res, next) => {
+  try {
+    await appendFile(accessLog, `${new Date().toISOString()} GET /api/student\n`)
+    res.json(getStudentInfo())
   } catch (error) {
     next(error)
   }

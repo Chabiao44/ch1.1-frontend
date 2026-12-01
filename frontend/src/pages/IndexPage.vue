@@ -53,7 +53,7 @@
       </q-card-section>
     </q-card>
 
-    <q-card>
+    <q-card class="q-mb-md">
       <q-card-section>
         <div class="text-h6">ข้อมูลจาก Express API</div>
 
@@ -77,6 +77,37 @@
           :disable="loading"
           @click="fetchData"
         />
+      </q-card-section>
+    </q-card>
+
+    <q-card>
+      <q-card-section>
+        <div class="text-h6">ข้อมูลนักศึกษา (จาก Backend service.js)</div>
+
+        <q-spinner v-if="loading" color="primary" size="2em" aria-label="กำลังโหลดข้อมูลนักศึกษา" />
+        <q-banner v-else-if="studentError" class="bg-red-1 text-red-9" role="alert">
+          {{ studentError }}
+        </q-banner>
+        <q-list v-else-if="studentData" bordered separator class="q-mt-sm">
+          <q-item>
+            <q-item-section>
+              <q-item-label caption>ชื่อ</q-item-label>
+              <q-item-label>{{ studentData.firstName }}</q-item-label>
+            </q-item-section>
+          </q-item>
+          <q-item>
+            <q-item-section>
+              <q-item-label caption>นามสกุล</q-item-label>
+              <q-item-label>{{ studentData.lastName }}</q-item-label>
+            </q-item-section>
+          </q-item>
+          <q-item>
+            <q-item-section>
+              <q-item-label caption>รหัสนักศึกษา</q-item-label>
+              <q-item-label>{{ studentData.studentId }}</q-item-label>
+            </q-item-section>
+          </q-item>
+        </q-list>
       </q-card-section>
     </q-card>
   </q-page>
@@ -156,21 +187,34 @@ const dockerCommands = [
 ]
 
 const apiData = ref(null)
+const studentData = ref(null)
 const loading = ref(false)
 const apiError = ref('')
+const studentError = ref('')
 
 async function fetchData() {
   loading.value = true
   apiError.value = ''
+  studentError.value = ''
 
-  try {
-    const { data } = await axios.get('/api/demo', { timeout: 5000 })
-    apiData.value = data
-  } catch {
+  const [demoResult, studentResult] = await Promise.allSettled([
+    axios.get('/api/demo', { timeout: 5000 }),
+    axios.get('/api/student', { timeout: 5000 }),
+  ])
+
+  if (demoResult.status === 'fulfilled') {
+    apiData.value = demoResult.value.data
+  } else {
     apiError.value = 'โหลดข้อมูลจาก Express API ไม่สำเร็จ ลองกดโหลดข้อมูลใหม่'
-  } finally {
-    loading.value = false
   }
+
+  if (studentResult.status === 'fulfilled') {
+    studentData.value = studentResult.value.data
+  } else {
+    studentError.value = 'โหลดข้อมูลนักศึกษาจาก Express API ไม่สำเร็จ'
+  }
+
+  loading.value = false
 }
 
 onMounted(fetchData)
