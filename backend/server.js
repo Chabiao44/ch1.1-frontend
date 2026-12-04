@@ -15,7 +15,12 @@ app.get('/api/health', (_req, res) => {
 app.get('/api/demo', async (_req, res, next) => {
   try {
     await appendFile(accessLog, `${new Date().toISOString()} GET /api/demo\n`)
+    const student = getStudentInfo()
     res.json({
+      student: {
+        title: `ชื่อ-นามสกุล: ${student.firstName} ${student.lastName}`,
+        detail: `รหัสนักศึกษา: ${student.studentId}`,
+      },
       git: {
         title: 'Advanced Git Workflow',
         detail: 'ใช้ feature branch และตรวจการเปลี่ยนแปลงผ่าน Pull Request',
